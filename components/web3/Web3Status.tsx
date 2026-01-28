@@ -7,6 +7,7 @@ import Popover from '@/components/popover';
 import { watchAccount } from '@wagmi/core';
 import WalletPopover from './WalletPopover';
 import Web3StatusInner from './Web3StatusInner';
+import WalletBalanceWidgetCompact from './WalletBalanceWidgetCompact';
 import { useMutationLogin } from '@/hooks/user';
 import { useIsMounted } from '@/hooks/useIsMounted';
 import { useRecoilState, useRecoilValue, useSetRecoilState } from 'recoil';
@@ -68,9 +69,16 @@ function Web3Status() {
         </Button>
       );
     }
+    
     return (
-      <div className="flex items-center">
+      <div className="flex items-center gap-3">
+        {/* Poster button (conditional) */}
         {router.pathname === '/gamer' && posterCapture && <PosterButton />}
+        
+        {/* Balance Widget - Show on desktop (lg+) AND tablet landscape (md+) */}
+        <WalletBalanceWidgetCompact className=" md:flex" />
+        
+        {/* Wallet address display pill */}
         <div className="flex rounded-full bg-[#44465F]/60 text-sm">
           <Web3StatusInner />
         </div>
@@ -79,7 +87,11 @@ function Web3Status() {
   } else {
     return (
       <div>
-        <Popover open={isOpen} onOpenChange={(op) => setIsOpen(op)} render={({ close }) => <WalletPopover close={close} />}>
+        <Popover 
+          open={isOpen} 
+          onOpenChange={(op) => setIsOpen(op)} 
+          render={({ close }) => <WalletPopover close={close} />}
+        >
           <Button size="small" type="gradient" className="h-10 w-[120px]">
             Connect
           </Button>

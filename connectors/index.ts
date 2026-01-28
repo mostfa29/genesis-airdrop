@@ -1,15 +1,38 @@
 import { configureChains } from 'wagmi';
 import { bsc, bscTestnet, mainnet, polygon, linea, lineaTestnet } from 'wagmi/chains';
 import { publicProvider } from 'wagmi/providers/public';
+import { alchemyProvider } from 'wagmi/providers/alchemy';
+import { infuraProvider } from 'wagmi/providers/infura';
 import { MetaMaskConnector } from 'wagmi/connectors/metaMask';
 import { InjectedConnector } from 'wagmi/connectors/injected';
 import { WalletConnectConnector } from 'wagmi/connectors/walletConnect';
 import { ParticleAuthConnector } from './particalAuth';
 import { PARTICLE_APP_ID, PARTICLE_CLIENT_KEY, PARTICLE_PROJECT_ID } from '@/constants';
 
+// Get API keys from env
+const INFURA_API_KEY = process.env.NEXT_PUBLIC_INFURA_API_KEY;
+const ALCHEMY_API_KEY = process.env.NEXT_PUBLIC_ALCHEMY_API_KEY;
+
+// Build providers array
+const buildProviders = () => {
+  const providers: any[] = [];
+
+  if (INFURA_API_KEY) {
+    providers.push(infuraProvider({ apiKey: INFURA_API_KEY }));
+  }
+
+  if (ALCHEMY_API_KEY) {
+    providers.push(alchemyProvider({ apiKey: ALCHEMY_API_KEY }));
+  }
+
+  providers.push(publicProvider());
+
+  return providers;
+};
+
 export const { chains, publicClient, webSocketPublicClient } = configureChains(
   [mainnet, bsc, bscTestnet, polygon, linea, lineaTestnet],
-  [publicProvider()],
+  buildProviders() as any,
 );
 
 export const metaMaskConnector = new MetaMaskConnector({ chains });

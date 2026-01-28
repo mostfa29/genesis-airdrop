@@ -58,6 +58,15 @@ const PowerLevelQuery = `
       }
     `;
 
+// ============ TYPE DEFINITIONS ============
+
+export type NFTQueryResult = {
+  user: {
+    address: string;
+    galxeBadges: GalxeBadge[];
+  };
+};
+
 export type BridgeTxs = {
   chainId: string;
   hash: string;
@@ -71,39 +80,67 @@ export type HistoryResult = {
   };
 };
 
+export type PowerLevelResult = {
+  user: {
+    badgePL: number;
+  };
+};
+
+// ============ GRAPHQL CLIENT ============
+
 const client = new GraphQLClient('https://badge-api.p12.games/graphql');
 
+// ============ HOOKS ============
+
 export const useBadgeNFT = (address?: Address) => {
-  return useQuery(['fetch_badge_nft', address], async () => {
-    if (!address) return [];
-    const variables = {
-      address: address,
-    };
-    const data = await client.request(nftQuery, variables);
-    return data;
-  });
+  return useQuery<NFTQueryResult | null>(
+    ['fetch_badge_nft', address], 
+    async () => {
+      if (!address) return null;
+      const variables = {
+        address: address,
+      };
+      const data = await client.request<NFTQueryResult>(nftQuery, variables);
+      return data;
+    },
+    {
+      enabled: !!address,
+    }
+  );
 };
 
-export const useBadgeHistory = <T>(address?: Address) => {
-  return useQuery(['fetch_badge_history', address], async () => {
-    if (!address) return {} as T;
-    const variables = {
-      address: address,
-    };
-    const data = await client.request(historyQuery, variables);
-    return data as T;
-  });
+export const useBadgeHistory = (address?: Address) => {
+  return useQuery<HistoryResult | null>(
+    ['fetch_badge_history', address], 
+    async () => {
+      if (!address) return null;
+      const variables = {
+        address: address,
+      };
+      const data = await client.request<HistoryResult>(historyQuery, variables);
+      return data;
+    },
+    {
+      enabled: !!address,
+    }
+  );
 };
 
-export const usePowerLevel = <T>(address?: Address) => {
-  return useQuery(['fetch_power_level', address], async () => {
-    if (!address) return {} as T;
-    const variables = {
-      address: address,
-    };
-    const data = await client.request(PowerLevelQuery, variables);
-    return data as T;
-  });
+export const usePowerLevel = (address?: Address) => {
+  return useQuery<PowerLevelResult | null>(
+    ['fetch_power_level', address], 
+    async () => {
+      if (!address) return null;
+      const variables = {
+        address: address,
+      };
+      const data = await client.request<PowerLevelResult>(PowerLevelQuery, variables);
+      return data;
+    },
+    {
+      enabled: !!address,
+    }
+  );
 };
 
 export function useNFTContract({ token, chainId }: { token?: Address; chainId?: number }) {

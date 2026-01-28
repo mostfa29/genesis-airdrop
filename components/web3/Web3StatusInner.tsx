@@ -8,6 +8,7 @@ import { shortenAddress } from '@/utils';
 import { isBABTHolderAtom } from '@/store/web3/state';
 import { useBABTBalanceOf } from '@/hooks/useContract';
 import { gamerEmailInfoAtom } from '@/store/gamer/state';
+import { useNativeBalance } from '@/hooks/useNativeBalance'; // NEW IMPORT
 import Popover from '../popover';
 import { useLogoutCallback } from '@/hooks/user';
 
@@ -18,6 +19,9 @@ function Web3StatusInner() {
   const setIsBABTHolder = useSetRecoilState(isBABTHolderAtom);
   const isBABTHolder = useMemo(() => !!(balance && balance.toString() !== '0'), [balance]);
   const logout = useLogoutCallback();
+  
+  // NEW: Get native balance
+  const { balance: nativeBalance, symbol, isLoading } = useNativeBalance(address);
 
   useEffect(() => {
     if (!address) return;
@@ -62,7 +66,19 @@ function Web3StatusInner() {
             isBABTHolder && 'overflow-hidden rounded-full bg-gradient-babt',
           )}
         >
-          <p className={classNames(isBABTHolder && 'font-medium text-black')}>{shortenAddress(address)}</p>
+          {/* UPDATED: Add balance display */}
+          <div className="flex items-center gap-2">
+            <p className={classNames(isBABTHolder && 'font-medium text-black')}>
+              {shortenAddress(address)}
+            </p>
+            <span className={classNames(
+              'text-xs opacity-70',
+              isBABTHolder && 'text-black'
+            )}>
+              {isLoading ? '...' : `${nativeBalance} ${symbol}`}
+            </span>
+          </div>
+          
           <div className="ml-3 h-6.5 w-6.5 overflow-hidden rounded-full border border-white bg-p12-gradient sm:hidden">
             {isBABTHolder ? (
               <img
